@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数织工作台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">▦</span>
+    <span class="brand-name">数织工作台</span>
+    <span class="brand-sub">Nonogram Workbench</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">当前连胜</span><span class="stat-value" id="statStreak">0</span></div>
+    <div class="stat"><span class="stat-label">最高连胜</span><span class="stat-value" id="statBest">0</span></div>
+    <div class="stat"><span class="stat-label">胜率</span><span class="stat-value" id="statRate">—</span></div>
+    <div class="stat"><span class="stat-label">通关</span><span class="stat-value" id="statWon">0</span></div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-view="levels">关卡</button>
+    <button class="nav-btn" data-view="free">自由出题</button>
+    <button class="nav-btn" data-view="import">图片导入</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 关卡选择 -->
+  <section class="view" id="view-levels">
+    <div class="panel-head">
+      <h2>主线关卡</h2>
+      <span class="muted">全部关卡均已通过逻辑可解与唯一解校验</span>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-size="0">全部</button>
+      <button class="filter-btn" data-size="10">10 × 10</button>
+      <button class="filter-btn" data-size="15">15 × 15</button>
+      <button class="filter-btn" data-size="20">20 × 20</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="panel-head sub-head" id="customHead" style="display:none">
+      <h2>我的图片关卡</h2>
+    </div>
+    <div class="level-grid" id="customGrid"></div>
+  </section>
+
+  <!-- 自由出题 -->
+  <section class="view" id="view-free" hidden>
+    <div class="panel-head">
+      <h2>自由出题</h2>
+      <span class="muted">随机生成，保证逻辑可解与唯一解</span>
+    </div>
+    <div class="setup-card">
+      <div class="setup-row">
+        <label>棋盘尺寸</label>
+        <div class="seg" id="freeSize">
+          <button data-size="10">10 × 10</button>
+          <button class="active" data-size="15">15 × 15</button>
+          <button data-size="20">20 × 20</button>
+        </div>
+      </div>
+      <div class="setup-row">
+        <label>图案密度</label>
+        <input type="range" id="freeDensity" min="30" max="60" value="45">
+        <span class="range-val" id="freeDensityVal">45%</span>
+      </div>
+      <div class="setup-actions">
+        <button class="btn primary" id="btnFreeNew">生成新题</button>
+      </div>
+      <p class="hint" id="freeStatus">选好尺寸，点「生成新题」。</p>
+    </div>
+  </section>
+
+  <!-- 图片导入 -->
+  <section class="view" id="view-import" hidden>
+    <div class="panel-head">
+      <h2>图片导入</h2>
+      <span class="muted">把图片拖进取景框，缩放移动对准图案，自动生成数织关卡</span>
+    </div>
+    <div class="import-layout">
+      <div class="import-left">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          <div class="upload-inner" id="uploadInner">
+            <span class="upload-icon">＋</span>
+            <span>点击选择图片，或把图片拖进来</span>
+          </div>
+          <div class="stage" id="stage" hidden>
+            <img class="stage-image" id="sourceImage" alt="">
+            <canvas class="stage-grid" id="stageGrid"></canvas>
+          </div>
+        </div>
+        <div class="stage-controls" id="stageControls" hidden>
+          <label>缩放</label>
+          <input type="range" id="imgZoom" min="20" max="600" value="100">
+          <span class="range-val" id="imgZoomVal">100%</span>
+          <button class="btn ghost" id="imgReset">复位</button>
+        </div>
+        <p class="hint" id="stageHint">滚轮缩放图片，按住图片拖动移位；棋盘网格对应取景框，框外内容不会被转换。</p>
+      </div>
+      <div class="import-right">
+        <div class="setup-row">
+          <label>棋盘尺寸</label>
+          <div class="seg" id="importSize">
+            <button data-size="10">10</button>
+            <button class="active" data-size="15">15</button>
+            <button data-size="20">20</button>
+            <button data-size="25">25</button>
+          </div>
+        </div>
+        <div class="setup-row">
+          <label>黑白阈值</label>
+          <input type="range" id="threshold" min="40" max="220" value="128">
+          <span class="range-val" id="thresholdVal">128</span>
+        </div>
+        <div class="setup-row">
+          <label>反色</label>
+          <input type="checkbox" id="invert">
+          <span class="muted small">浅色图案选这个</span>
+        </div>
+        <div class="preview-box">
+          <div class="preview-title">转换预览</div>
+          <canvas id="previewCanvas" width="240" height="240"></canvas>
+        </div>
+        <div class="setup-actions">
+          <button class="btn primary" id="btnImport" disabled>生成关卡</button>
+        </div>
+        <p class="hint" id="importStatus">先选一张图片。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 游戏区（覆盖在上面三块之上） -->
+  <section class="view game-view" id="view-game" hidden>
+    <div class="game-head">
+      <button class="btn ghost" id="btnBack">← 返回</button>
+      <div class="game-title">
+        <h2 id="gameTitle">关卡</h2>
+        <span class="muted" id="gameMeta"></span>
+      </div>
+      <div class="game-timer" id="gameTimer">00:00</div>
+    </div>
+
+    <div class="game-layout">
+      <div class="board-wrap">
+        <div class="board-container" id="boardContainer">
+          <div class="corner" id="cornerHint">行列提示</div>
+          <div class="col-hints" id="colHints"></div>
+          <div class="row-hints" id="rowHints"></div>
+          <div class="board" id="board"></div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-block">
+          <div class="side-title">进度</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">0 / 0</div>
+          <div class="error-budget">
+            <label for="maxErrors">容错次数</label>
+            <input type="number" id="maxErrors" min="3" max="3" value="5">
+            <span class="error-used" id="errorUsed">已错 0</span>
+          </div>
+          <div class="error-bar"><div class="error-fill" id="errorFill"></div></div>
+          <p class="hint" id="errorHint">填错一格扣一次，用尽即判负</p>
+        </div>
+
+        <div class="side-block">
+          <div class="side-title">道具</div>
+          <div class="tool-list">
+            <button class="tool-btn" id="toolHint" title="点亮一个肯定正确的格子">
+              <span class="tool-icon">✦</span><span>提示一格</span><span class="tool-count" id="countHint">3</span>
+            </button>
+            <button class="tool-btn" id="toolLine" title="根据答案补完当前行或列">
+              <span class="tool-icon">▤</span><span>补完行列</span><span class="tool-count" id="countLine">2</span>
+            </button>
+            <button class="tool-btn" id="toolCheck" title="标出与答案冲突的格子">
+              <span class="tool-icon">✓</span><span>纠错</span><span class="tool-count" id="countCheck">2</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="side-block">
+          <div class="side-title">操作</div>
+          <div class="op-list">
+            <button class="op-btn" id="btnUndo">撤销 <kbd>Ctrl+Z</kbd></button>
+            <button class="op-btn" id="btnRedo">重做 <kbd>Ctrl+Y</kbd></button>
+            <button class="op-btn" id="btnRestart">重开本关</button>
+            <button class="op-btn danger" id="btnSolve">展示答案（认输）</button>
+          </div>
+        </div>
+
+        <div class="side-block help-block">
+          <div class="side-title">操作说明</div>
+          <p><b>左键</b> 填格 / <b>右键</b> 打叉，按住拖动可连续操作</p>
+          <p>行提示：从左到右连续填充段的长度</p>
+          <p>列提示：从上到下连续填充段的长度</p>
+          <p>同一行/列的两段之间至少空一格</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" id="modal">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
